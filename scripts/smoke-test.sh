@@ -25,9 +25,9 @@ for probe in live ready; do
 done
 
 # Sem credencial, uma rota protegida precisa recusar (401): prova que a autenticacao esta ligada.
-code="$(curl -s -o /dev/null -w '%{http_code}' "${base}/admin/payments")"
+code="$(curl -s -o /dev/null -w '%{http_code}' "${base}/admin/budgets/OS-000001")"
 if [ "$code" != "401" ] && [ "$code" != "403" ]; then
-  echo "::error::/admin/payments sem token devolveu ${code} (esperado 401/403)"
+  echo "::error::/admin/budgets sem token devolveu ${code} (esperado 401/403)"
   exit 1
 fi
-echo "/admin/payments sem token: ${code} (protegida)"
+echo "/admin/budgets sem token: ${code} (protegida)"
