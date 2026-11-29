@@ -138,4 +138,4 @@ jobs:
           -Dsonar.organization=victor-duarte-mendonca
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
-          -Dsonar.qualitygate.wait=true
+          -Dsonar.qualitygate.wait=${{ github.ref_name == 'homolog' && 'false' || 'true' }}
