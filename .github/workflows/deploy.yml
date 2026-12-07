@@ -169,6 +169,7 @@ jobs:
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           APP_GATEWAY_KEY: ${{ secrets.APP_GATEWAY_KEY }}
+          NEW_RELIC_LICENSE_KEY: ${{ secrets.NEW_RELIC_LICENSE_KEY }}
         run: |
           ssm() {
             aws ssm get-parameter --name "/oficina/${STACK_ENV}/$1" --with-decryption \
@@ -223,6 +224,8 @@ jobs:
             --from-literal=DB_USERNAME="$DB_USERNAME" \
             --from-literal=DB_PASSWORD="$DB_PASSWORD" \
             --from-literal=APP_GATEWAY_KEY="${APP_GATEWAY_KEY:-}" \
+            --from-literal=NEW_RELIC_LICENSE_KEY="${NEW_RELIC_LICENSE_KEY:-}" \
+            --from-literal=OTEL_SDK_DISABLED="$([ -n "${NEW_RELIC_LICENSE_KEY:-}" ] && echo false || echo true)" \
             --from-literal=APP_MESSAGING_ENABLED="$messaging" \
             --from-literal=PAYMENT_PROVIDER="$provider" \
             "${queue_args[@]}" \
