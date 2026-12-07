@@ -32,6 +32,10 @@
         <!-- SQS pelo SDK oficial (mesma decisão do OS, ADR 0020) -->
         <awssdk.version>2.59.4</awssdk.version>
         <json-schema-validator.version>1.5.9</json-schema-validator.version>
+        <!-- A migration e PostgreSQL; o analisador PL/SQL (Oracle) pede VARCHAR2: falso positivo. -->
+        <sonar.issue.ignore.multicriteria>pg</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria.pg.ruleKey>plsql:CharVarchar</sonar.issue.ignore.multicriteria.pg.ruleKey>
+        <sonar.issue.ignore.multicriteria.pg.resourceKey>**/db/migration/*.sql</sonar.issue.ignore.multicriteria.pg.resourceKey>
     </properties>
 
     <dependencyManagement>
