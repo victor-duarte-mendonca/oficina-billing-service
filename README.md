@@ -1,5 +1,7 @@
 # Oficina — Billing Service
 
+[![alert_status](https://sonarcloud.io/api/project_badges/measure?project=victor-duarte-mendonca_oficina-billing-service&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=victor-duarte-mendonca_oficina-billing-service) [![coverage](https://sonarcloud.io/api/project_badges/measure?project=victor-duarte-mendonca_oficina-billing-service&metric=coverage)](https://sonarcloud.io/summary/new_code?id=victor-duarte-mendonca_oficina-billing-service)
+
 Microsserviço de **orçamento e pagamento** da oficina (Tech Challenge FIAP, Fase 4). Gera o orçamento e o envia ao
 cliente, registra a decisão, cobra por **Pix (Stripe, modo de teste)**, confirma o pagamento e estorna quando a Saga pede.
 Quem orquestra é o **OS Service**; este serviço só responde aos comandos e publica os fatos.
@@ -143,7 +145,15 @@ mvn verify   # exige Docker (PostgreSQL pelos Dev Services e LocalStack via Test
 | API | `BillingApiTest` — três canais de decisão, 401/403/404/422/503, Pix do cliente, simulação |
 
 O `mvn verify` reprova abaixo de **80% de linhas e 70% de ramos** do serviço (e 80% nos pacotes de domínio e aplicação).
-Última medição local (2026-11-23): **138 testes, 94,7% de linhas, 85,3% de ramos**. Relatório: `target/site/jacoco/index.html`.
+Relatório: `target/site/jacoco/index.html`.
+
+Medição local de 2026-12-07: **94,8% de linhas e 85,3% de ramos**.
+
+## Contrato da API e rastreamento
+
+- OpenAPI: [`docs/api/openapi.yaml`](docs/api/openapi.yaml).
+- Postman: coleção [Fluxo completo da OS](https://github.com/victor-duarte-mendonca/oficina-app/blob/homolog/postman/Oficina-Fase4-Fluxo-OS.postman_collection.json), no `oficina-app`.
+- Arquitetura geral: [diagramas da Fase 4](https://github.com/victor-duarte-mendonca/oficina-app/blob/homolog/docs/arquitetura-fase4.md).
 
 ## CI/CD
 
