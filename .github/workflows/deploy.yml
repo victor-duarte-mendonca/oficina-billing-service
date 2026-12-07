@@ -244,6 +244,9 @@ jobs:
             echo "    newName: ${ecr_repo}"
             echo "    newTag: ${GITHUB_SHA}"
           } >> "${overlay}/kustomization.yaml"
+          # Mudou o Secret, muda o template do pod: sem isso o rollout mantém os valores antigos.
+          checksum="$(kubectl -n oficina get secret oficina-billing-secrets -o jsonpath='{.data}' | sha256sum | cut -c1-16)"
+          printf '\ncommonAnnotations:\n  oficina/secret-checksum: "%s"\n' "$checksum" >> "${overlay}/kustomization.yaml"
           kubectl apply -k "$overlay"
 
       - name: Aguardar rollout
