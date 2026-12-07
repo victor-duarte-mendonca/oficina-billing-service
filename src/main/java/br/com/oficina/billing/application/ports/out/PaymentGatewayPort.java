@@ -8,8 +8,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Provedor de pagamento (ADR 0021). Implementações: Mercado Pago (produção), simulado (dev/hml e testes). Trocar de
- * provedor — ou da Payments API para a Orders API do Mercado Pago — não toca o domínio.
+ * Provedor de pagamento (ADR 0023). Implementações: Stripe (Pix em modo de teste) e simulado (dev/hml e testes).
+ * Trocar de provedor não toca o domínio — foi o que permitiu sair do Mercado Pago (ADR 0021).
  */
 public interface PaymentGatewayPort {
 
@@ -20,7 +20,16 @@ public interface PaymentGatewayPort {
     ProviderPayment find(String providerPaymentId);
 
     /** Estorno total. A mesma {@code idempotencyKey} nunca estorna duas vezes. */
-    void refund(String providerPaymentId, Money amount, UUID idempotencyKey);
+    RefundOutcome refund(String providerPaymentId, Money amount, UUID idempotencyKey);
+
+    /**
+     * Situação do estorno mais recente do pagamento, consultada no provedor (fonte da verdade; o corpo do webhook nunca
+     * é usado). Vazio se o provedor não conhece estorno algum.
+     */
+    Optional<RefundOutcome> findRefund(String providerPaymentId);
+
+    /** O estorno pode ficar pendente no provedor (Pix leva alguns segundos) e falhar depois. */
+    enum RefundOutcome { SUCCEEDED, PENDING, FAILED }
 
     record PixRequest(UUID idempotencyKey, UUID paymentId, Money amount, String description,
                       Optional<String> payerEmail, Instant expiresAt) {

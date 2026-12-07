@@ -38,7 +38,7 @@ class BillingJobsTest {
     @Test
     void consumer_shouldPollOncePerExecution() {
         int[] polls = {0};
-        CommandConsumer consumer = new CommandConsumer(null, null, null) {
+        CommandConsumer consumer = new CommandConsumer(null, null, null, null) {
             @Override
             public int pollOnce() {
                 return ++polls[0];

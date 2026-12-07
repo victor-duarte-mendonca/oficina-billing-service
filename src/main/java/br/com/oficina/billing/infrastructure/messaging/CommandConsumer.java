@@ -19,11 +19,14 @@ public class CommandConsumer {
     private final MessageTransport transport;
     private final MessageEnvelopeCodec codec;
     private final HandleBillingCommandUseCase handler;
+    private final MessageTracing tracing;
 
-    public CommandConsumer(MessageTransport transport, MessageEnvelopeCodec codec, HandleBillingCommandUseCase handler) {
+    public CommandConsumer(MessageTransport transport, MessageEnvelopeCodec codec, HandleBillingCommandUseCase handler,
+                           MessageTracing tracing) {
         this.transport = transport;
         this.codec = codec;
         this.handler = handler;
+        this.tracing = tracing;
     }
 
     /** @return quantos comandos foram confirmados */
@@ -39,11 +42,13 @@ public class CommandConsumer {
 
     boolean process(ReceivedMessage received) {
         try {
-            InboundMessage command = codec.decode(received.body());
-            RequestContext.putCorrelationId(command.correlationId());
-            handler.handle(command);
-            transport.acknowledge(received);
-            return true;
+            return tracing.process("billing-commands", received.body(), () -> {
+                InboundMessage command = codec.decode(received.body());
+                RequestContext.putCorrelationId(command.correlationId());
+                handler.handle(command);
+                transport.acknowledge(received);
+                return true;
+            });
         } catch (RuntimeException e) {
             LOG.errorf(e, "Falha ao processar comando (entrega %d); ele voltará à fila", received.receiveCount());
             return false;

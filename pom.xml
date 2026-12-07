@@ -9,7 +9,7 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>Oficina — Billing Service</name>
-    <description>Orçamentos, pagamentos Pix (Mercado Pago) e estornos da OS (Fase 4, spec 05)</description>
+    <description>Orçamentos, pagamentos Pix (Stripe) e estornos da OS (Fase 4, spec 05)</description>
 
     <properties>
         <compiler-plugin.version>3.13.0</compiler-plugin.version>
@@ -32,6 +32,10 @@
         <!-- SQS pelo SDK oficial (mesma decisão do OS, ADR 0020) -->
         <awssdk.version>2.59.4</awssdk.version>
         <json-schema-validator.version>1.5.9</json-schema-validator.version>
+        <!-- A migration e PostgreSQL; o analisador PL/SQL (Oracle) pede VARCHAR2: falso positivo. -->
+        <sonar.issue.ignore.multicriteria>pg</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria.pg.ruleKey>plsql:CharVarchar</sonar.issue.ignore.multicriteria.pg.ruleKey>
+        <sonar.issue.ignore.multicriteria.pg.resourceKey>**/db/migration/*.sql</sonar.issue.ignore.multicriteria.pg.resourceKey>
     </properties>
 
     <dependencyManagement>
@@ -119,7 +123,7 @@
             <artifactId>quarkus-smallrye-jwt</artifactId>
         </dependency>
 
-        <!-- Timeout, retry e circuit breaker na chamada ao Mercado Pago (spec 05 §6) -->
+        <!-- Timeout, retry e circuit breaker na chamada à Stripe (spec 05 §6) -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-fault-tolerance</artifactId>
@@ -179,6 +183,17 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-sdk-testing</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>1.4.1</version>
             <scope>test</scope>
         </dependency>
         <dependency>

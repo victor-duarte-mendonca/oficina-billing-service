@@ -1,0 +1,392 @@
+---
+openapi: 3.0.3
+info:
+  title: Oficina — Billing Service
+  version: 1.0.0
+servers:
+- url: http://localhost:8080
+  description: Auto generated value
+- url: http://0.0.0.0:8080
+  description: Auto generated value
+tags:
+- name: Orçamentos (cliente)
+- name: Orçamentos (link do e-mail)
+- name: Orçamentos (oficina)
+- name: Simulação de pagamento (dev/hml)
+- name: Webhook da Stripe
+paths:
+  /admin/budgets/{orderNumber}:
+    get:
+      tags:
+      - Orçamentos (oficina)
+      summary: Orçamento e todas as tentativas de pagamento da OS
+      parameters:
+      - name: orderNumber
+        in: path
+        required: true
+        schema:
+          pattern: "OS-\\d{6,}"
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetDetails"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme: []
+  /admin/budgets/{orderNumber}/approve:
+    post:
+      tags:
+      - Orçamentos (oficina)
+      summary: Registra a aprovação dada pelo cliente ao atendimento
+      parameters:
+      - name: orderNumber
+        in: path
+        required: true
+        schema:
+          pattern: "OS-\\d{6,}"
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetView"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme: []
+  /admin/budgets/{orderNumber}/reject:
+    post:
+      tags:
+      - Orçamentos (oficina)
+      summary: Registra a recusa dada pelo cliente ao atendimento
+      parameters:
+      - name: orderNumber
+        in: path
+        required: true
+        schema:
+          pattern: "OS-\\d{6,}"
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetView"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme: []
+  /admin/payments/{paymentId}/simulate:
+    post:
+      tags:
+      - Simulação de pagamento (dev/hml)
+      summary: "Simula o pagamento, a recusa ou o vencimento do Pix"
+      parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme: []
+  /me/budgets/{orderNumber}:
+    get:
+      tags:
+      - Orçamentos (cliente)
+      summary: Orçamento da OS do cliente
+      parameters:
+      - name: orderNumber
+        in: path
+        required: true
+        schema:
+          pattern: "OS-\\d{6,}"
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetView"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme: []
+  /me/budgets/{orderNumber}/approval:
+    post:
+      tags:
+      - Orçamentos (cliente)
+      summary: Aprova ou recusa o orçamento
+      parameters:
+      - name: orderNumber
+        in: path
+        required: true
+        schema:
+          pattern: "OS-\\d{6,}"
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecisionRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetView"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme: []
+  /me/budgets/{orderNumber}/payment:
+    get:
+      tags:
+      - Orçamentos (cliente)
+      summary: "Pix atual: copia e cola, QR Code, validade e situação"
+      parameters:
+      - name: orderNumber
+        in: path
+        required: true
+        schema:
+          pattern: "OS-\\d{6,}"
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentView"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme: []
+  /public/budgets/{orderNumber}/approve:
+    post:
+      tags:
+      - Orçamentos (link do e-mail)
+      summary: Aprova o orçamento com o código recebido por e-mail
+      parameters:
+      - name: orderNumber
+        in: path
+        required: true
+        schema:
+          pattern: "OS-\\d{6,}"
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TokenDecisionRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetView"
+  /public/budgets/{orderNumber}/reject:
+    post:
+      tags:
+      - Orçamentos (link do e-mail)
+      summary: Recusa o orçamento com o código recebido por e-mail
+      parameters:
+      - name: orderNumber
+        in: path
+        required: true
+        schema:
+          pattern: "OS-\\d{6,}"
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TokenDecisionRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetView"
+  /webhooks/stripe:
+    post:
+      tags:
+      - Webhook da Stripe
+      summary: Recebe o evento da Stripe e reconsulta a situação do pagamento na API
+      parameters:
+      - name: Stripe-Signature
+        in: header
+        schema:
+          type: string
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              type: string
+      responses:
+        "200":
+          description: OK
+components:
+  schemas:
+    BudgetDetails:
+      type: object
+      properties:
+        budget:
+          $ref: "#/components/schemas/BudgetView"
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentView"
+    BudgetView:
+      type: object
+      properties:
+        orderNumber:
+          type: string
+        budgetId:
+          type: string
+        status:
+          type: string
+        total:
+          type: string
+        expiresAt:
+          $ref: "#/components/schemas/Instant"
+        decidedBy:
+          type: string
+        decidedAt:
+          $ref: "#/components/schemas/Instant"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Line"
+    Decision:
+      enum:
+      - APPROVE
+      - REJECT
+      type: string
+    DecisionRequest:
+      required:
+      - decision
+      type: object
+      properties:
+        decision:
+          $ref: "#/components/schemas/Decision"
+    Instant:
+      format: date-time
+      type: string
+      example: 2022-03-10T16:15:50Z
+    Line:
+      type: object
+      properties:
+        kind:
+          type: string
+        name:
+          type: string
+        quantity:
+          format: int32
+          type: integer
+        unitPrice:
+          type: string
+        subtotal:
+          type: string
+    PaymentView:
+      type: object
+      properties:
+        paymentId:
+          type: string
+        attempt:
+          format: int32
+          type: integer
+        status:
+          type: string
+        amount:
+          type: string
+        qrCode:
+          type: string
+        qrCodeBase64:
+          type: string
+        ticketUrl:
+          type: string
+        expiresAt:
+          $ref: "#/components/schemas/Instant"
+        detail:
+          type: string
+    ProviderStatus:
+      enum:
+      - PENDING
+      - APPROVED
+      - REJECTED
+      - EXPIRED
+      type: string
+    SimulationRequest:
+      required:
+      - status
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/ProviderStatus"
+        detail:
+          maxLength: 100
+          type: string
+    TokenDecisionRequest:
+      required:
+      - token
+      type: object
+      properties:
+        token:
+          maxLength: 100
+          pattern: \S
+          type: string
+        cpfCnpj:
+          maxLength: 18
+          type: string
+    UUID:
+      format: uuid
+      pattern: "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+      type: string
+  securitySchemes:
+    SecurityScheme:
+      type: http
+      description: Authentication
+      scheme: bearer
+      bearerFormat: JWT
