@@ -18,6 +18,9 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: kube-system
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: newrelic
       ports:
         - protocol: TCP
           port: 8080
@@ -30,6 +33,9 @@ spec:
     - ports:
         - protocol: TCP
           port: 443
+        # OTLP/gRPC para o New Relic
+        - protocol: TCP
+          port: 4317
         - protocol: TCP
           port: 5432
         - protocol: TCP
